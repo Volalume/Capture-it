@@ -1,0 +1,18 @@
+Capture it! for Windows x64
+
+Extract the entire ZIP, then open CaptureIt.exe inside the CaptureIt folder.
+Keep the files together. The .NET desktop runtime and FFmpeg are included.
+You need an NVIDIA GPU and its Windows driver. The app menus are in Korean.
+
+Select a display and click the preview button in the upper right to check
+whether the driver allows capture. Press Ctrl+Alt+F7 to start or stop,
+Ctrl+Alt+F8 to pause or resume, and Ctrl+Alt+F9 to save a PNG.
+Turn preview off before changing settings. Audio starts disabled.
+
+NVAPI screen capture is experimental. Error -137 means the driver denied
+the frame read. Capture stops without switching to another method.
+
+Menu guide and updates
+https://github.com/Volalume/Capture-it#readme
+
+See LICENSE, notices and assets for license terms.

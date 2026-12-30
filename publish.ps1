@@ -1,4 +1,5 @@
-# Build the native bridge and publish a self-contained Windows x64 bundle.
+# Build the native bridge and publish self-contained Windows x64 packages.
+param([switch]$ZipOnly)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -24,12 +25,30 @@ try {
     }
 
     $target = "out/publish-$([guid]::NewGuid().ToString('N'))"
-    dotnet publish src/CaptureIt.csproj --no-restore -c Release -p:ReleaseBundle=true -o $target
-    if ($LASTEXITCODE) { throw 'Single-file publish failed' }
-    $items = @(Get-ChildItem $target -Force)
-    if ($items.Count -ne 1 -or $items[0].Name -ne 'CaptureIt.exe') { throw "Unexpected publish output in $target" }
-
     New-Item -ItemType Directory -Force dist | Out-Null
-    Copy-Item "$target/CaptureIt.exe" dist/CaptureIt.exe -Force
-    Get-FileHash dist/CaptureIt.exe -Algorithm SHA256 | Format-List Path,Hash
+    if (!$ZipOnly) {
+        dotnet publish src/CaptureIt.csproj --no-restore -c Release -p:ReleaseBundle=true -o "$target/single"
+        if ($LASTEXITCODE) { throw 'Single-file publish failed' }
+        $items = @(Get-ChildItem "$target/single" -Force)
+        if ($items.Count -ne 1 -or $items[0].Name -ne 'CaptureIt.exe') { throw 'Unexpected single-file output' }
+        Copy-Item "$target/single/CaptureIt.exe" dist/CaptureIt.exe -Force
+        Get-FileHash dist/CaptureIt.exe -Algorithm SHA256 | Format-List Path,Hash
+    }
+
+    $app = "$target/CaptureIt"
+    dotnet publish src/CaptureIt.csproj --no-restore -c Release -p:ReleaseBundle=true `
+        -p:PublishSingleFile=false -p:IncludeAllContentForSelfExtract=false `
+        -p:EnableCompressionInSingleFile=false -o $app
+    if ($LASTEXITCODE) { throw 'Folder publish failed' }
+    Copy-Item "$stage/ffprobe.exe",LICENSE,START-HERE.txt -Destination $app
+    foreach ($file in @('CaptureIt.exe','CaptureIt.dll','coreclr.dll','hostfxr.dll','System.Windows.Forms.dll',
+        'ImGui.NET.dll','cimgui.dll','ffmpeg.exe','ffprobe.exe','assets/Pretendard-Regular.otf',
+        'assets/Pretendard-SemiBold.otf','assets/lucide.ttf','notices/THIRD-PARTY.md','notices/FFmpeg-LICENSE.txt')) {
+        if (!(Test-Path "$app/$file" -PathType Leaf)) { throw "Missing package file $file" }
+    }
+    $zip = 'CaptureIt-win-x64.zip'
+    [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path $app).Path,
+        (Join-Path (Resolve-Path $target).Path $zip), [IO.Compression.CompressionLevel]::Optimal, $true)
+    Copy-Item "$target/$zip" dist -Force
+    Get-FileHash "dist/$zip" -Algorithm SHA256 | Format-List Path,Hash
 } finally { Pop-Location }

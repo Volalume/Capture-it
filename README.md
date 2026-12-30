@@ -1,11 +1,87 @@
-# Capture it!
+<p align="center">
+  <img src="docs/images/icon.png" width="56" height="56" alt="">
+</p>
+<h1 align="center">Capture it!</h1>
+<p align="center">
+  An experimental Windows recorder for NVIDIA GPUs.<br>
+  Direct display buffer access through NVAPI · Hardware encoding with NVENC
+</p>
+<p align="center">
+  <strong><a href="https://github.com/Volalume/Capture-it/releases/latest/download/CaptureIt-win-x64.zip">Download for Windows x64 (ZIP)</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/Volalume/Capture-it/releases/latest">Release notes</a>
+  &nbsp; · &nbsp; <a href="BUILDING.md">Build from source</a>
+</p>
 
-**GPU 버퍼를 그대로 캡처하는 최강의 화면 녹화 도구를 목표로 합니다.**
+![Capture it! recording screen with the monitor selector, preview off, recording controls and frame counters](docs/images/capture.png)
 
-Windows x64 · NVIDIA 전용 · NVAPI 캡처 · NVENC 녹화
+> [!IMPORTANT]
+> **Check preview first.** The display buffer read uses an undocumented NVAPI interface. On our RTX 4070 SUPER with driver 621.47, NVAPI initialized successfully but the driver denied the first frame read (`-137`). If that happens, preview and recording are unavailable. Capture it! shows the error and stops.
 
-[다운로드](https://github.com/Volalume/Capture-it/releases/latest/download/CaptureIt.exe) · [빌드 방법](BUILDING.md)
+## First recording
 
-드라이버와 권한에 따라 화면 읽기가 제한됩니다. 캡처 방지 기술 우회는 검증되지 않았습니다.
+The ZIP includes the .NET 10 desktop runtime, native bridge, FFmpeg, FFprobe and fonts. You need 64-bit Windows, an NVIDIA display driver and a GPU that supports your chosen NVENC codec. The app menus are in Korean.
 
-녹화 권한이 있는 화면에만 사용하세요. 사용에 따른 책임은 사용자에게 있으며, DRM 우회 등 불법 행위를 조장하지 않습니다.
+1. Extract **CaptureIt-win-x64.zip** and run **CaptureIt.exe** inside the `CaptureIt` folder. Keep the extracted files together.
+2. In **Capture** (녹화), select the monitor connected to your NVIDIA GPU. Click **Preview** (미리보기 켜기) in the upper right.
+3. If you see your desktop, press **Ctrl + Alt + F7** to start recording. Press it again to stop. Open **Recordings** (녹화 폴더) in the lower left to find the file.
+
+The defaults are **H.264 · MKV · original resolution · 60 FPS target**. Audio starts off. To change settings, stop recording, turn off preview and click **Save settings** (설정 저장) after making your changes.
+
+## Menu guide
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/video.png"><img src="docs/images/video.png" alt="Video settings with H.264, CQP, preset P4 and advanced controls"></a>
+      <h3>Video · 비디오</h3>
+      Choose H.264, HEVC or AV1. Use CQP for a fixed quantizer or CBR and VBR for a bitrate target. Tune presets P1–P7, keyframe spacing, look-ahead and spatial AQ.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/output.png"><img src="docs/images/output.png" alt="Output settings with resolution, target FPS, MKV and example save folders"></a>
+      <h3>Output · 출력</h3>
+      Keep the original size or scale up to 4K. Pick MKV or MP4, set the target FPS and choose separate folders for recordings and PNG screenshots. Preview the filename as you type.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/audio.png"><img src="docs/images/audio.png" alt="Audio settings with desktop and microphone enabled at 192 kbps"></a>
+      <h3>Audio · 오디오</h3>
+      Capture desktop sound and microphone input through WASAPI. Mix them into one AAC track or keep them separate so you can adjust your voice in the edit.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/hotkeys.png"><img src="docs/images/hotkeys.png" alt="Hotkey assignments for recording, pause and screenshots"></a>
+      <h3>Hotkeys · 단축키</h3>
+      Select a shortcut and press the new key combination. Press Esc to cancel or use the × beside a binding to clear it.
+    </td>
+  </tr>
+</table>
+
+| Action | Default shortcut |
+| --- | --- |
+| Start or stop recording | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F7</kbd> |
+| Pause or resume | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F8</kbd> |
+| Save the current frame as a PNG during preview or recording | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F9</kbd> |
+
+<details>
+<summary><strong>Reading the frame counters · 통계</strong></summary>
+
+The status bar shows capture FPS, encoding FPS and dropped frames. Open **Statistics** (통계) to compare the target FPS with the rate of unique frames. A static desktop can produce many identical reads. Statistics also shows frame read time, preview upload call time and the size of the CPU buffer.
+
+![Statistics panel with separate fields for unique frames, timing, CPU memory and target FPS](docs/images/statistics.png)
+
+</details>
+
+<details>
+<summary><strong>What does NVAPI error -137 mean?</strong></summary>
+
+**NVAPI_INVALID_USER_PRIVILEGE** means the driver denied access to the display buffer. Changing the bitrate or codec cannot grant that access. Capture it! uses NVAPI exclusively for screen capture and has no alternate capture backend.
+
+![Expanded error dialog showing the NVAPI access denial code](docs/images/nvapi-error.png)
+
+</details>
+
+---
+
+Record only content you own or have permission to capture. You are responsible for your use of this software. This project does not encourage DRM circumvention or unlawful recording.
+
+[MIT license](LICENSE) · [Third-party software and fonts](THIRD-PARTY.md)
