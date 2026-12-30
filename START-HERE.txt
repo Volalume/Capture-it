@@ -2,7 +2,8 @@ Capture it! for Windows x64
 
 Extract the entire ZIP, then open CaptureIt.exe inside the CaptureIt folder.
 Keep the files together. The .NET desktop runtime and FFmpeg are included.
-You need an NVIDIA GPU and its Windows driver. The app menus are in Korean.
+You need an NVIDIA GPU and its Windows driver.
+English is the default. Use the menu above Recordings to switch to Korean.
 
 Select a display and click the preview button in the upper right to check
 whether the driver allows capture. Press Ctrl+Alt+F7 to start or stop,

@@ -14,7 +14,7 @@ sealed partial class Ui
     void Render(string? file = null)
     {
         int k = Native.beginUi();
-        if (k < 0) throw new InvalidOperationException(k == -2 ? "화면 글꼴을 불러올 수 없습니다." : "화면을 표시할 수 없습니다.");
+        if (k < 0) throw new InvalidOperationException(k == -2 ? L("Could not load the interface fonts.", "화면 글꼴을 불러올 수 없습니다.") : L("Could not display the application window.", "화면을 표시할 수 없습니다."));
         DrawFrame(k, file);
     }
     void DrawFrame(int k, string? file)
@@ -148,19 +148,28 @@ sealed partial class Ui
         if (capture.Running || toast != "") throw new Exception("Disabled controls activated");
         log.WriteLine("Mouse hit tests on navigation, audio inputs and disabled controls passed");
         log.WriteLine("Tabular digits verified on four text faces, button label widths checked at all test scales");
+        bool original = Korean;
+        SetLanguage(!original);
+        Render();
+        if (tabs[0] != (original ? "Capture" : "녹화") || s.UseKorean == original) throw new Exception("Language switch failed");
+        SetLanguage(original);
+        Render();
+        log.WriteLine($"Language switch passed, restored {L("English", "Korean")}");
         log.WriteLine("PASS");
     }
-    public int Run(bool smoke, bool all)
+    public int Run(bool smoke, bool all, bool testKorean)
     {
         testing = smoke;
+        if (testing) s = new Settings { UseKorean = testKorean, Movies = @"D:\Recordings", Pictures = @"D:\Screenshots" };
+        Korean = s.UseKorean;
         Native.Check(Native.initNv());
         bool created = false;
         try
         {
             Detect();
-            if (Native.createUi(smoke ? 1 : 0, Path.Combine(AppContext.BaseDirectory, "assets")) == 0) throw new Exception("화면을 표시할 수 없습니다.");
+            if (Native.createUi(smoke ? 1 : 0, Path.Combine(AppContext.BaseDirectory, "assets")) == 0) throw new Exception(L("Could not display the application window.", "화면을 표시할 수 없습니다."));
             created = true;
-            if (smoke) { s = new Settings(); Tests(all); return 0; }
+            if (smoke) { Tests(all); return 0; }
             try { Bind(s.Keys); } catch (Exception e) { Notify(e.Message); }
             string last = "";
             while (true)
@@ -169,11 +178,11 @@ sealed partial class Ui
                 if (last != capture.Status)
                 {
                     last = capture.Status;
-                    if (last.StartsWith("저장 완료")) Notify("녹화 파일을 저장했습니다.");
+                    if (last.StartsWith(L("Saved", "저장 완료"))) Notify(L("Recording saved.", "녹화 파일을 저장했습니다."));
                 }
                 int k = Native.beginUi();
                 if (k == -1) break;
-                if (k < 0) throw new Exception(k == -2 ? "화면 글꼴을 불러올 수 없습니다." : "화면을 표시할 수 없습니다.");
+                if (k < 0) throw new Exception(k == -2 ? L("Could not load the interface fonts.", "화면 글꼴을 불러올 수 없습니다.") : L("Could not display the application window.", "화면을 표시할 수 없습니다."));
                 DrawFrame(k, null);
                 Thread.Sleep(10);
             }

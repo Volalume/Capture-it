@@ -42,11 +42,11 @@ static class Native
         if (result == 0) return;
         throw new InvalidOperationException(result switch
         {
-            -137 => "NVAPI -137   현재 권한으로 화면 읽기가 거부되었습니다.",
-            -6 => "NVAPI -6   NVIDIA에 직접 연결된 모니터를 선택하세요.",
-            -2 => "NVAPI -2   nvapi64.dll을 로드하지 못했습니다.",
-            -3 => "NVAPI -3   드라이버에서 읽기 함수를 제공하지 않습니다.",
-            -10005 => "NVAPI   반환 메모리의 위치 또는 소유권을 확인할 수 없습니다.",
+            -137 => L("NVAPI -137   The driver denied access to the display buffer.", "NVAPI -137   현재 권한으로 화면 읽기가 거부되었습니다."),
+            -6 => L("NVAPI -6   Select a display connected directly to your NVIDIA GPU.", "NVAPI -6   NVIDIA에 직접 연결된 모니터를 선택하세요."),
+            -2 => L("NVAPI -2   Could not load nvapi64.dll.", "NVAPI -2   nvapi64.dll을 로드하지 못했습니다."),
+            -3 => L("NVAPI -3   The driver does not provide the frame read function.", "NVAPI -3   드라이버에서 읽기 함수를 제공하지 않습니다."),
+            -10005 => L("NVAPI   Cannot verify the location or ownership of the returned memory.", "NVAPI   반환 메모리의 위치 또는 소유권을 확인할 수 없습니다."),
             _ => $"NVAPI / D3D11   {result} (0x{result:X8})"
         });
     }
@@ -67,7 +67,7 @@ sealed class Frame : IDisposable
            Raw.Width % 2 != 0 || Raw.Height % 2 != 0 || Raw.Bytes != ((size + 4095) & ~4095L))
         {
             Dispose();
-            throw new InvalidDataException($"미검증 버퍼 형식 {Raw.Format}, {Raw.Width}x{Raw.Height}, {Raw.Bytes} B");
+            throw new InvalidDataException(L("Unverified buffer format", "미검증 버퍼 형식") + $" {Raw.Format}, {Raw.Width}x{Raw.Height}, {Raw.Bytes} B");
         }
     }
     public Frame Retain() { Interlocked.Increment(ref references); return this; }

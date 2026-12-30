@@ -22,13 +22,14 @@ The packaging environment used .NET SDK 11.0.100, .NET runtime 10.0.15 and MSVC 
 Run `.\build.ps1` for a development build in `app\`. To test a packaged build, extract the ZIP and run these commands from its inner `CaptureIt` directory on a machine with an NVIDIA driver.
 
 ```powershell
-foreach ($check in '--ui-test', '--test-unavailable') {
+foreach ($check in '--ui-test', '--ui-test-ko', '--test-unavailable') {
     $process = Start-Process .\CaptureIt.exe -ArgumentList $check -Wait -PassThru
     if ($process.ExitCode) { throw "$check failed" }
 }
 ```
 
-- `--ui-test` renders the menus at 100% through 200% scaling, exercises keyboard and mouse input and writes PNGs and a layout log to `results\ui`. The output settings screenshot can contain local folder names. Review it before sharing.
+- `--ui-test` renders the menus at 100% through 200% scaling, exercises keyboard and mouse input and writes PNGs and a layout log to `results\ui`. The test uses example output paths and leaves saved preferences alone.
+- `--ui-test-ko` runs the same checks in Korean. Both tests check language switching. Use separate working directories to keep both image sets.
 - `--test-unavailable` selects an invalid display and checks that capture stops before recording begins. See `results\unavailable.txt`.
 
 Neither check establishes that the driver grants access to real desktop frames. See the [compatibility note](README.md) and [third-party notices](THIRD-PARTY.md).

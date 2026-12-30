@@ -108,7 +108,7 @@ sealed class Recording : IDisposable
                 if (source == 0) data.AsSpan(0, bytes).Clear();
                 else new ReadOnlySpan<byte>((void*)source, bytes).CopyTo(data);
                 var packet = new Packet(track, pts, null, data, bytes);
-                if (!queue.TryAdd(packet)) { packet.Dispose(); throw new IOException("오디오 대기열 초과"); }
+                if (!queue.TryAdd(packet)) { packet.Dispose(); throw new IOException(L("Audio queue overflow", "오디오 대기열 초과")); }
                 nextSample = pts + samples * 10000000L / rate;
             }
             while (!stop.IsCancellationRequested)

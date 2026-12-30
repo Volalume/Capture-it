@@ -8,7 +8,7 @@ sealed class Settings
 {
     public int Codec, Rate, Resolution, Format, Track;
     public int Mbps = 20, Qp = 21, Preset = 4, KeySeconds = 2, Lookahead = 0, Fps = 60, Kbps = 192;
-    public bool Aq, Desktop, Mic;
+    public bool Aq, Desktop, Mic, UseKorean;
     public string Movies = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
     public string Pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
     public string Pattern = "'Capture it' yyyy-MM-dd HH-mm-ss-fff";
@@ -39,9 +39,9 @@ sealed class Settings
     public string Destination(bool image)
     {
         var folder = image ? Pictures : Movies;
-        if (!Path.IsPathFullyQualified(folder)) throw new IOException("절대 경로를 입력하세요.");
+        if (!Path.IsPathFullyQualified(folder)) throw new IOException(L("Enter an absolute path.", "절대 경로를 입력하세요."));
         string name = DateTime.Now.ToString(Pattern, CultureInfo.InvariantCulture);
-        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || string.IsNullOrWhiteSpace(name)) throw new IOException("파일 이름 형식을 확인하세요.");
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || string.IsNullOrWhiteSpace(name)) throw new IOException(L("Check the filename format.", "파일 이름 형식을 확인하세요."));
         Directory.CreateDirectory(folder);
         return Path.Combine(folder, name + (image ? ".png" : Format == 0 ? ".mkv" : ".mp4"));
     }
@@ -167,7 +167,7 @@ sealed class Encoder : IDisposable
         try
         {
             pipe.Close();
-            if (!process.WaitForExit(30000)) { process.Kill(); throw new TimeoutException("FFmpeg 종료 지연"); }
+            if (!process.WaitForExit(30000)) { process.Kill(); throw new TimeoutException(L("FFmpeg timed out while closing.", "FFmpeg 종료 지연")); }
             progress.GetAwaiter().GetResult();
             if (process.ExitCode != 0) throw new IOException(errors.GetAwaiter().GetResult().Trim());
         }

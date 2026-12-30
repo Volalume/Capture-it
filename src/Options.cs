@@ -5,16 +5,16 @@ using static ImGuiNET.ImGui;
 sealed partial class Ui
 {
     static readonly string[] presets = ["P1", "P2", "P3", "P4", "P5", "P6", "P7"];
-    static readonly string[] tracks = ["한 트랙에 믹스", "입력별로 분리"];
-    static readonly string[] keyLabels = ["녹화 시작 / 중지", "일시 정지 / 계속", "스크린샷"];
-    static readonly string[] sizes = Settings.Sizes.Select((v, i) => i == 0 ? "원본" : v.Replace(" x ", " × ")).ToArray();
+    string[] tracks = [];
+    string[] keyLabels = [];
+    string[] sizes = [];
     int editing = -1;
     int[] bound = [0, 0, 0];
     static int Chord(int k) => k is >= 1 and <= 12 ? 0x10300 | (111 + k) : k;
     static string KeyText(int raw)
     {
         int k = Chord(raw);
-        if (k == 0) return "지정 안 함";
+        if (k == 0) return L("Unassigned", "지정 안 함");
         var parts = new List<string>();
         if ((k & 512) != 0) parts.Add("Ctrl");
         if ((k & 256) != 0) parts.Add("Alt");
@@ -53,7 +53,7 @@ sealed partial class Ui
             {
                 Unbind();
                 for (int j = 0; j < 3; j++) Native.bindKey(j, Chord(bound[j]));
-                throw new InvalidOperationException(KeyText(keys[i]) + " 키를 등록할 수 없습니다. 다른 조합을 선택하세요.");
+                throw new InvalidOperationException(KeyText(keys[i]) + L(" is unavailable. Choose another shortcut.", " 키를 등록할 수 없습니다. 다른 조합을 선택하세요."));
             }
         }
         bound = (int[])keys.Clone();
@@ -74,8 +74,8 @@ sealed partial class Ui
         if (key == -1) return;
         if (key == -2) { s.Keys[i] = 0; return; }
         int vk = key & 255;
-        if ((key & 0xf00) == 0 && vk is < 112 or > 135) { Notify("Ctrl, Alt, Shift 중 하나와 함께 누르세요."); return; }
-        if (Enumerable.Range(0, 3).Any(j => j != i && Chord(s.Keys[j]) == key)) { Notify("이미 지정된 단축키입니다."); return; }
+        if ((key & 0xf00) == 0 && vk is < 112 or > 135) { Notify(L("Include Ctrl, Alt or Shift in the shortcut.", "Ctrl, Alt, Shift 중 하나와 함께 누르세요.")); return; }
+        if (Enumerable.Range(0, 3).Any(j => j != i && Chord(s.Keys[j]) == key)) { Notify(L("This shortcut is already in use.", "이미 지정된 단축키입니다.")); return; }
         s.Keys[i] = key;
     }
     void Apply(bool notify = true)
@@ -83,12 +83,12 @@ sealed partial class Ui
         try
         {
             CancelBinding();
-            if (!Path.IsPathFullyQualified(s.Movies) || !Path.IsPathFullyQualified(s.Pictures)) throw new IOException("저장 폴더의 전체 경로를 입력하세요.");
+            if (!Path.IsPathFullyQualified(s.Movies) || !Path.IsPathFullyQualified(s.Pictures)) throw new IOException(L("Enter the full path for each output folder.", "저장 폴더의 전체 경로를 입력하세요."));
             var name = DateTime.Now.ToString(s.Pattern, System.Globalization.CultureInfo.InvariantCulture);
-            if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new FormatException("파일 이름 형식을 확인하세요.");
+            if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new FormatException(L("Check the filename format.", "파일 이름 형식을 확인하세요."));
             Bind(s.Keys);
             if (!testing) s.Save();
-            if (notify) Notify("설정을 저장했습니다.");
+            if (notify) Notify(L("Settings saved.", "설정을 저장했습니다."));
         }
         catch (Exception ex) { Failure(ex.Message); }
     }
@@ -148,8 +148,8 @@ sealed partial class Ui
         Row(label); SetNextItemWidth(fieldWidth - D(48));
         InputText("##" + label, ref value, 1024);
         SameLine(0, D(8));
-        if (Action("folder" + label, "", "\ue246", 40, GetFrameHeight() / scale)) Browse(ref value, label + " 선택");
-        Tip("폴더 선택");
+        if (Action("folder" + label, "", "\ue246", 40, GetFrameHeight() / scale)) Browse(ref value, label + L(" folder", " 선택"));
+        Tip(L("Choose folder", "폴더 선택"));
     }
     static void Subheading(string title)
     {
@@ -169,60 +169,60 @@ sealed partial class Ui
         switch (tab)
         {
             case 1:
-                Choice("코덱", ref s.Codec, Settings.Codecs);
-                Choice("비트레이트 제어", ref s.Rate, Settings.Rates);
+                Choice(L("Codec", "코덱"), ref s.Codec, Settings.Codecs);
+                Choice(L("Rate control", "비트레이트 제어"), ref s.Rate, Settings.Rates);
                 if (s.Rate == 0) Number("QP", ref s.Qp, 0, 51);
-                else Number("비트레이트", ref s.Mbps, 1, 250, "Mbps");
+                else Number(L("Bitrate", "비트레이트"), ref s.Mbps, 1, 250, "Mbps");
                 int preset = s.Preset - 1;
-                Choice("프리셋", ref preset, presets); s.Preset = preset + 1;
-                Number("키프레임 간격", ref s.KeySeconds, 1, 10, "초");
+                Choice(L("Preset", "프리셋"), ref preset, presets); s.Preset = preset + 1;
+                Number(L("Keyframe interval", "키프레임 간격"), ref s.KeySeconds, 1, 10, L("sec", "초"));
                 Dummy(V(0, 2));
-                if (Action("advanced", "고급 설정", advanced ? "\ue071" : "\ue073", 110, 30, flat: true, face: 1)) advanced = !advanced;
+                if (Action("advanced", L("Advanced", "고급 설정"), advanced ? "\ue071" : "\ue073", 128, 30, flat: true, face: 1)) advanced = !advanced;
                 if (advanced)
                 {
-                    Number("Look-ahead", ref s.Lookahead, 0, 32, "프레임");
-                    Check("적응형 양자화", "공간 AQ", ref s.Aq);
-                    Tip("영상의 복잡도에 맞춰 영역별 압축 품질을 조절합니다.");
+                    Number("Look-ahead", ref s.Lookahead, 0, 32, L("frames", "프레임"));
+                    Check(L("Adaptive quantization", "적응형 양자화"), L("Spatial AQ", "공간 AQ"), ref s.Aq);
+                    Tip(L("Adjust compression quality across the frame based on visual detail.", "영상의 복잡도에 맞춰 영역별 압축 품질을 조절합니다."));
                 }
                 break;
             case 2:
-                Choice("해상도", ref s.Resolution, sizes);
-                Number("프레임 레이트", ref s.Fps, 1, 240, "FPS");
-                Choice("녹화 형식", ref s.Format, Settings.Formats);
-                Subheading("파일 저장");
-                Folder("녹화 폴더", ref s.Movies);
-                Folder("스크린샷 폴더", ref s.Pictures);
-                Row("파일 이름 형식"); SetNextItemWidth(fieldWidth);
+                Choice(L("Resolution", "해상도"), ref s.Resolution, sizes);
+                Number(L("Frame rate", "프레임 레이트"), ref s.Fps, 1, 240, "FPS");
+                Choice(L("Recording format", "녹화 형식"), ref s.Format, Settings.Formats);
+                Subheading(L("Files", "파일 저장"));
+                Folder(L("Recordings", "녹화 폴더"), ref s.Movies);
+                Folder(L("Screenshots", "스크린샷 폴더"), ref s.Pictures);
+                Row(L("Filename format", "파일 이름 형식")); SetNextItemWidth(fieldWidth);
                 InputText("##filename", ref s.Pattern, 256);
-                Tip("날짜와 시간은 yyyy-MM-dd HH-mm-ss 형식으로 입력하세요.");
+                Tip(L("Use yyyy-MM-dd HH-mm-ss for the date and time.", "날짜와 시간은 yyyy-MM-dd HH-mm-ss 형식으로 입력하세요."));
                 SetCursorPosX(D(178)); PushFont(Face(3));
                 PushTextWrapPos(GetCursorPosX() + fieldWidth);
                 try { TextColored(Muted, DateTime.Now.ToString(s.Pattern, System.Globalization.CultureInfo.InvariantCulture) + "." + Settings.Formats[s.Format].ToLowerInvariant()); }
-                catch (FormatException) { TextColored(Warn, "파일 이름 형식을 확인하세요."); }
+                catch (FormatException) { TextColored(Warn, L("Check the filename format.", "파일 이름 형식을 확인하세요.")); }
                 PopTextWrapPos(); PopFont();
                 break;
             case 3:
-                Check("데스크톱 오디오", "기본 출력 장치", ref s.Desktop);
-                Check("마이크", "기본 입력 장치", ref s.Mic);
-                Subheading("녹음");
+                Check(L("Desktop audio", "데스크톱 오디오"), L("Default output device", "기본 출력 장치"), ref s.Desktop);
+                Check(L("Microphone", "마이크"), L("Default input device", "기본 입력 장치"), ref s.Mic);
+                Subheading(L("Recording", "녹음"));
                 BeginDisabled(!s.Desktop && !s.Mic);
-                Number("오디오 비트레이트", ref s.Kbps, 64, 320, "kbps");
+                Number(L("Audio bitrate", "오디오 비트레이트"), ref s.Kbps, 64, 320, "kbps");
                 BeginDisabled(!s.Desktop || !s.Mic);
-                Choice("녹음 트랙", ref s.Track, tracks);
+                Choice(L("Audio tracks", "녹음 트랙"), ref s.Track, tracks);
                 EndDisabled(); EndDisabled();
                 break;
             case 4:
                 for (int i = 0; i < 3; i++)
                 {
                     Row(keyLabels[i]);
-                    if (Action("bind" + i, editing == i ? "키를 누르세요" : KeyText(s.Keys[i]), "", Math.Min(285, fieldWidth / scale - 46), 34, selected: editing == i))
+                    if (Action("bind" + i, editing == i ? L("Press a key", "키를 누르세요") : KeyText(s.Keys[i]), "", Math.Min(285, fieldWidth / scale - 46), 34, selected: editing == i))
                     {
                         CancelBinding(); editing = i; Unbind(); Native.listenKey(1);
                     }
-                    Tip("키 조합을 누르거나 Esc로 취소하세요.");
+                    Tip(L("Press a key combination or Esc to cancel.", "키 조합을 누르거나 Esc로 취소하세요."));
                     SameLine(0, D(6));
                     if (Action("clear" + i, "", "\ue1b1", 34, 34, s.Keys[i] != 0, true)) { CancelBinding(); s.Keys[i] = 0; }
-                    Tip("지우기");
+                    Tip(L("Clear", "지우기"));
                 }
                 break;
         }
@@ -230,19 +230,19 @@ sealed partial class Ui
         maxScroll = GetScrollMaxY(); currentScroll = GetScrollY();
         EndDisabled(); EndChild();
         Rect(x, bottom - 70, w, 1 / scale, Rule);
-        At(x + w - 102, bottom - 53);
-        if (Action("save", "설정 저장", "", 102, 36, !capture.Running, face: 1)) Apply();
-        if (capture.Running) LineText(V(x, bottom - 53), D(36), "미리보기를 끄면 설정을 바꿀 수 있습니다.", Muted, 3);
+        At(x + w - 132, bottom - 53);
+        if (Action("save", L("Save settings", "설정 저장"), "", 132, 36, !capture.Running, face: 1)) Apply();
+        if (capture.Running) LineText(V(x, bottom - 53), D(36), L("Stop preview to change settings.", "미리보기를 끄면 설정을 바꿀 수 있습니다."), Muted, 3);
     }
     internal record ErrorInfo(string Title, string Message, string Detail);
     internal static ErrorInfo Explain(string raw)
     {
-        if (raw.StartsWith("NVAPI -137")) return new("화면을 캡처할 수 없습니다.", "현재 권한으로 NVIDIA 화면 버퍼에 접근할 수 없습니다.", "NVAPI_INVALID_USER_PRIVILEGE (-137)");
-        if (raw.StartsWith("NVAPI -6 ")) return new("모니터를 사용할 수 없습니다.", "NVIDIA 그래픽 카드에 연결된 모니터를 선택하세요.", "NVAPI_NVIDIA_DEVICE_NOT_FOUND (-6)");
-        if (raw.StartsWith("NVAPI -2 ")) return new("NVAPI를 시작할 수 없습니다.", "NVIDIA 그래픽 드라이버를 확인하세요.", "NVAPI_LIBRARY_NOT_FOUND (-2)  ·  nvapi64.dll");
-        if (raw.StartsWith("NVAPI -3 ")) return new("화면을 캡처할 수 없습니다.", "이 드라이버는 화면 읽기를 지원하지 않습니다.", "NVAPI_NO_IMPLEMENTATION (-3)");
-        if (raw.StartsWith("NVAPI") || raw.StartsWith("미검증")) return new("화면을 캡처할 수 없습니다.", "모니터 연결과 그래픽 드라이버를 확인하세요.", raw);
-        return new("작업을 완료할 수 없습니다.", raw.Length > 100 ? "자세한 오류 내용을 확인하세요." : raw, raw.Length > 100 ? raw : "");
+        if (raw.StartsWith("NVAPI -137")) return new(L("Screen capture unavailable", "화면을 캡처할 수 없습니다."), L("The NVIDIA driver denied access to the display buffer.", "현재 권한으로 NVIDIA 화면 버퍼에 접근할 수 없습니다."), "NVAPI_INVALID_USER_PRIVILEGE (-137)");
+        if (raw.StartsWith("NVAPI -6 ")) return new(L("Display unavailable", "모니터를 사용할 수 없습니다."), L("Select a display connected to your NVIDIA GPU.", "NVIDIA 그래픽 카드에 연결된 모니터를 선택하세요."), "NVAPI_NVIDIA_DEVICE_NOT_FOUND (-6)");
+        if (raw.StartsWith("NVAPI -2 ")) return new(L("Could not start NVAPI", "NVAPI를 시작할 수 없습니다."), L("Check your NVIDIA graphics driver.", "NVIDIA 그래픽 드라이버를 확인하세요."), "NVAPI_LIBRARY_NOT_FOUND (-2)  ·  nvapi64.dll");
+        if (raw.StartsWith("NVAPI -3 ")) return new(L("Screen capture unavailable", "화면을 캡처할 수 없습니다."), L("This driver does not support reading the display buffer.", "이 드라이버는 화면 읽기를 지원하지 않습니다."), "NVAPI_NO_IMPLEMENTATION (-3)");
+        if (raw.StartsWith("NVAPI") || raw.StartsWith(L("Unverified", "미검증"))) return new(L("Screen capture unavailable", "화면을 캡처할 수 없습니다."), L("Check your monitor connection and graphics driver.", "모니터 연결과 그래픽 드라이버를 확인하세요."), raw);
+        return new(L("Could not complete the action", "작업을 완료할 수 없습니다."), raw.Length > 100 ? L("Open Details for more information.", "자세한 오류 내용을 확인하세요.") : raw, raw.Length > 100 ? raw : "");
     }
     ErrorInfo? failure;
     bool openStats, openError, expanded, modalVisible;
@@ -264,7 +264,7 @@ sealed partial class Ui
             PushTextWrapPos(D(422)); TextColored(TextColor, info.Message); PopTextWrapPos();
             if (info.Detail != "")
             {
-                if (Action("detail", expanded ? "접기" : "자세히", expanded ? "\ue071" : "\ue073", 82, 30, flat: true)) expanded = !expanded;
+                if (Action("detail", expanded ? L("Hide details", "접기") : L("Details", "자세히"), expanded ? "\ue071" : "\ue073", 120, 30, flat: true)) expanded = !expanded;
                 if (expanded)
                 {
                     PushFont(Face(3));
@@ -275,30 +275,30 @@ sealed partial class Ui
                 }
             }
             SetCursorPosX(D(340));
-            if (Action("ok", "확인", "", 82, 34) || IsKeyPressed(ImGuiKey.Escape) || IsKeyPressed(ImGuiKey.Enter)) CloseCurrentPopup();
+            if (Action("ok", L("OK", "확인"), "", 82, 34) || IsKeyPressed(ImGuiKey.Escape) || IsKeyPressed(ImGuiKey.Enter)) CloseCurrentPopup();
             EndPopup();
         }
         SetNextWindowPos(V(w / 2, h / 2), ImGuiCond.Always, new Vector2(.5f));
         if (BeginPopupModal(StatsPopup, flags))
         {
-            PushFont(Face(2)); TextUnformatted("녹화 통계"); PopFont(); Dummy(V(0, 5));
+            PushFont(Face(2)); TextUnformatted(L("Recording statistics", "녹화 통계")); PopFont(); Dummy(V(0, 5));
             void Stat(string label, string value)
             {
                 TextColored(Muted, label); SameLine(D(200)); TextUnformatted(value);
             }
             bool sampled = capture.Sampled && capture.Ready;
-            Stat("고유 프레임", sampled ? $"{capture.Unique:F1} FPS" : "—");
-            Stat("화면 읽기", sampled ? $"{capture.ReadMs:F2} ms" : "—");
-            Stat("미리보기 업로드 요청", capture.Ready && uploaded != 0 ? $"{uploadMs:F2} ms" : "—");
-            Tip("CPU에서 측정한 업로드 호출 시간입니다. GPU 완료 대기는 포함하지 않습니다.");
+            Stat(L("Unique frames", "고유 프레임"), sampled ? $"{capture.Unique:F1} FPS" : "—");
+            Stat(L("Frame read time", "화면 읽기"), sampled ? $"{capture.ReadMs:F2} ms" : "—");
+            Stat(L("Preview upload time", "미리보기 업로드 요청"), capture.Ready && uploaded != 0 ? $"{uploadMs:F2} ms" : "—");
+            Tip(L("CPU time for the upload call. Excludes GPU completion time.", "CPU에서 측정한 업로드 호출 시간입니다. GPU 완료 대기는 포함하지 않습니다."));
             using (var frame = capture.Preview())
             {
-                Stat("프레임 크기", frame == null ? "—" : $"{frame.Raw.Width} × {frame.Raw.Height}");
-                Stat("CPU 버퍼", frame == null ? "—" : $"{frame.Raw.Bytes / 1048576.0:F2} MiB");
+                Stat(L("Frame size", "프레임 크기"), frame == null ? "—" : $"{frame.Raw.Width} × {frame.Raw.Height}");
+                Stat(L("CPU buffer", "CPU 버퍼"), frame == null ? "—" : $"{frame.Raw.Bytes / 1048576.0:F2} MiB");
             }
-            Stat("코덱", Settings.Codecs[s.Codec]); Stat("목표 프레임 레이트", $"{s.Fps} FPS");
+            Stat(L("Codec", "코덱"), Settings.Codecs[s.Codec]); Stat(L("Target frame rate", "목표 프레임 레이트"), $"{s.Fps} FPS");
             SetCursorPosX(D(290));
-            if (Action("closeStats", "닫기", "", 82, 34) || IsKeyPressed(ImGuiKey.Escape)) CloseCurrentPopup();
+            if (Action("closeStats", L("Close", "닫기"), "", 82, 34) || IsKeyPressed(ImGuiKey.Escape)) CloseCurrentPopup();
             EndPopup();
         }
         modalVisible = IsPopupOpen(ErrorPopup) || IsPopupOpen(StatsPopup);

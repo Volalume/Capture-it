@@ -38,9 +38,9 @@ sealed class Capture : IDisposable
     {
         var rec = session; session = null;
         if (rec == null) return;
-        Status = "파일 저장 중...";
+        Status = L("Saving file...", "파일 저장 중...");
         rec.Dispose();
-        Status = "저장 완료   " + rec.FileName;
+        Status = L("Saved   ", "저장 완료   ") + rec.FileName;
     }
     void Loop(string monitor, Settings settings)
     {
@@ -74,7 +74,7 @@ sealed class Capture : IDisposable
                     Details = $"{f.Raw.Width} x {f.Raw.Height}   /   D3D {f.Raw.Format}   /   CPU   /   {f.Raw.Bytes:N0} B";
                 }
                 else if (f.Raw.Width != latest.Raw.Width || f.Raw.Height != latest.Raw.Height || f.Raw.Format != latest.Raw.Format)
-                    throw new InvalidOperationException("디스플레이 형식이 변경되었습니다. 다시 시작하세요.");
+                    throw new InvalidOperationException(L("The display format changed. Restart capture.", "디스플레이 형식이 변경되었습니다. 다시 시작하세요."));
                 bool changed = latest == null || !latest.Data.SequenceEqual(f.Data);
                 if (changed)
                 {
@@ -114,7 +114,7 @@ sealed class Capture : IDisposable
                     Sampled = true; then = now; previousCount = n; reads = unique = 0; latency = 0;
                 }
             }
-            Status = "미리보기 종료";
+            Status = L("Preview stopped", "미리보기 종료");
         }
         catch (Exception ex) { failure = ex.Message; }
         finally

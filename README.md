@@ -24,13 +24,13 @@
 
 ## First recording
 
-The ZIP includes the .NET 10 desktop runtime, native bridge, FFmpeg, FFprobe and fonts. You need 64-bit Windows, an NVIDIA display driver and a GPU that supports your chosen NVENC codec. The app menus are in Korean.
+The ZIP includes the .NET 10 desktop runtime, native bridge, FFmpeg, FFprobe and fonts. You need 64-bit Windows, an NVIDIA display driver and a GPU that supports your chosen NVENC codec. **English is the default.** To switch to Korean, open the language menu above **Recordings** in the lower left.
 
 1. Extract **CaptureIt-win-x64.zip** and run **CaptureIt.exe** inside the `CaptureIt` folder. Keep the extracted files together.
-2. In **Capture** (녹화), select the monitor connected to your NVIDIA GPU. Click **Preview** (미리보기 켜기) in the upper right.
-3. If you see your desktop, press **Ctrl + Alt + F7** to start recording. Press it again to stop. Open **Recordings** (녹화 폴더) in the lower left to find the file.
+2. In **Capture**, select the monitor connected to your NVIDIA GPU. Click **Start preview** in the upper right.
+3. If you see your desktop, press **Ctrl + Alt + F7** to start recording. Press it again to stop. Open **Recordings** in the lower left to find the file.
 
-The defaults are **H.264 · MKV · original resolution · 60 FPS target**. Audio starts off. To change settings, stop recording, turn off preview and click **Save settings** (설정 저장) after making your changes.
+The defaults are **H.264 · MKV · original resolution · 60 FPS target**. Audio starts off. To change settings, stop recording, turn off preview and click **Save settings** after making your changes.
 
 ## Menu guide
 
@@ -38,24 +38,24 @@ The defaults are **H.264 · MKV · original resolution · 60 FPS target**. Audio
   <tr>
     <td width="50%" valign="top">
       <a href="docs/images/video.png"><img src="docs/images/video.png" alt="Video settings with H.264, CQP, preset P4 and advanced controls"></a>
-      <h3>Video · 비디오</h3>
+      <h3>Video</h3>
       Choose H.264, HEVC or AV1. Use CQP for a fixed quantizer or CBR and VBR for a bitrate target. Tune presets P1–P7, keyframe spacing, look-ahead and spatial AQ.
     </td>
     <td width="50%" valign="top">
       <a href="docs/images/output.png"><img src="docs/images/output.png" alt="Output settings with resolution, target FPS, MKV and example save folders"></a>
-      <h3>Output · 출력</h3>
+      <h3>Output</h3>
       Keep the original size or scale up to 4K. Pick MKV or MP4, set the target FPS and choose separate folders for recordings and PNG screenshots. Preview the filename as you type.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="docs/images/audio.png"><img src="docs/images/audio.png" alt="Audio settings with desktop and microphone enabled at 192 kbps"></a>
-      <h3>Audio · 오디오</h3>
+      <h3>Audio</h3>
       Capture desktop sound and microphone input through WASAPI. Mix them into one AAC track or keep them separate so you can adjust your voice in the edit.
     </td>
     <td width="50%" valign="top">
       <a href="docs/images/hotkeys.png"><img src="docs/images/hotkeys.png" alt="Hotkey assignments for recording, pause and screenshots"></a>
-      <h3>Hotkeys · 단축키</h3>
+      <h3>Hotkeys</h3>
       Select a shortcut and press the new key combination. Press Esc to cancel or use the × beside a binding to clear it.
     </td>
   </tr>
@@ -68,9 +68,9 @@ The defaults are **H.264 · MKV · original resolution · 60 FPS target**. Audio
 | Save the current frame as a PNG during preview or recording | <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F9</kbd> |
 
 <details>
-<summary><strong>Reading the frame counters · 통계</strong></summary>
+<summary><strong>Reading the frame counters</strong></summary>
 
-The status bar shows capture FPS, encoding FPS and dropped frames. Open **Statistics** (통계) to compare the target FPS with the rate of unique frames. A static desktop can produce many identical reads. Statistics also shows frame read time, preview upload call time and the size of the CPU buffer.
+The status bar shows capture FPS, encoding FPS and dropped frames. Open **Statistics** to compare the target FPS with the rate of unique frames. A static desktop can produce many identical reads. Statistics also shows frame read time, preview upload call time and the size of the CPU buffer.
 
 ![Statistics panel with separate fields for unique frames, timing, CPU memory and target FPS](docs/images/statistics.png)
 

@@ -7,7 +7,7 @@ sealed partial class Ui
 {
     Settings s = Settings.Load();
     readonly Capture capture = new();
-    static readonly string[] tabs = ["녹화", "비디오", "출력", "오디오", "단축키"];
+    string[] tabs = [];
     static readonly string[] symbols = ["\ue348", "\ue0d4", "\ue0dc", "\ue1aa", "\ue283"];
     static readonly Vector4 Bg = Rgb(0x191919), Side = Rgb(0x202020), Surface = Rgb(0x252525),
         Input = Rgb(0x2b2b2b), Hover = Rgb(0x343434), Active = Rgb(0x3b3b3b), Rule = Rgb(0x383838),
@@ -110,7 +110,8 @@ sealed partial class Ui
     {
         var screens = Screen.AllScreens;
         monitors = screens.Select(x => x.DeviceName).ToArray();
-        descriptions = screens.Select((x, i) => $"모니터 {i + 1}   ·   {x.Bounds.Width} × {x.Bounds.Height}").ToArray();
+        displaySizes = screens.Select(x => $"{x.Bounds.Width} × {x.Bounds.Height}").ToArray();
+        SetLanguage(s.UseKorean);
         int unavailable = -6;
         for (int i = 0; i < monitors.Length; i++)
         {
@@ -129,8 +130,8 @@ sealed partial class Ui
         try
         {
             using var frame = capture.Preview();
-            if (frame == null) { Notify("미리보기를 먼저 켜세요."); return; }
-            var file = s.Destination(true); frame.Save(file); Notify("스크린샷을 저장했습니다.");
+            if (frame == null) { Notify(L("Start preview first.", "미리보기를 먼저 켜세요.")); return; }
+            var file = s.Destination(true); frame.Save(file); Notify(L("Screenshot saved.", "스크린샷을 저장했습니다."));
         }
         catch (Exception e) { Failure(e.Message); }
     }
@@ -159,12 +160,13 @@ sealed partial class Ui
             }
             if (IsItemFocused()) focusedNav = i;
         }
+        LanguageMenu(bar);
         At(10, bar - 50);
-        if (Action("openFolder", "녹화 폴더", "\ue246", 140, 36, flat: true, alignLeft: true))
+        if (Action("openFolder", L("Recordings", "녹화 폴더"), "\ue246", 140, 36, flat: true, alignLeft: true))
         {
             try
             {
-                if (!Path.IsPathFullyQualified(s.Movies)) throw new IOException("녹화 폴더 경로를 확인하세요.");
+                if (!Path.IsPathFullyQualified(s.Movies)) throw new IOException(L("Check the recordings folder path.", "녹화 폴더 경로를 확인하세요."));
                 Directory.CreateDirectory(s.Movies);
                 Process.Start(new ProcessStartInfo(s.Movies) { UseShellExecute = true });
             }
@@ -204,8 +206,8 @@ sealed partial class Ui
         LineText(V(left + 38, 16), field, descriptions[index], TextColor);
         LineText(V(left + 231, 16), field, "\ue071", Muted, 4);
         EndDisabled();
-        At(left + width - 134, 16);
-        if (Action("preview", capture.Running ? "미리보기 끄기" : "미리보기 켜기", capture.Running ? "\ue0bf" : "\ue0be", 134, field / scale, !capture.Active))
+        At(left + width - 154, 16);
+        if (Action("preview", capture.Running ? L("Stop preview", "미리보기 끄기") : L("Start preview", "미리보기 켜기"), capture.Running ? "\ue0bf" : "\ue0be", 154, field / scale, !capture.Active))
         {
             if (capture.Running) capture.Stop(); else capture.Start(monitors[index], s.Copy(), false);
         }
@@ -230,31 +232,31 @@ sealed partial class Ui
         else
         {
             var center = V(left + width / 2, top + ph / 2);
-            string text = capture.Running ? "연결 중…" : "미리보기 꺼짐";
+            string text = capture.Running ? L("Connecting…", "연결 중…") : L("Preview is off", "미리보기 꺼짐");
             Ink(center - new Vector2(Width("\ue120", 5) / 2, D(34)), "\ue120", Dim, 5);
             Ink(center + new Vector2(-Width(text) / 2, D(12)), text, Muted);
         }
         float y = bottom - 57;
         At(left, y);
-        if (Action("record", capture.Active ? "녹화 중지" : "녹화 시작", capture.Active ? "stop" : "rec", 138, 38, primary: true, face: 1)) Toggle();
+        if (Action("record", capture.Active ? L("Stop recording", "녹화 중지") : L("Start recording", "녹화 시작"), capture.Active ? "stop" : "rec", 162, 38, primary: true, face: 1)) Toggle();
         Tip(KeyText(s.Keys[0]));
-        At(left + 148, y);
-        if (Action("pause", capture.Paused ? "계속" : "일시 정지", capture.Paused ? "\ue13f" : "\ue131", 112, 38, capture.RecordingNow)) capture.Pause();
+        At(left + 172, y);
+        if (Action("pause", capture.Paused ? L("Resume", "계속") : L("Pause", "일시 정지"), capture.Paused ? "\ue13f" : "\ue131", 100, 38, capture.RecordingNow)) capture.Pause();
         Tip(KeyText(s.Keys[1]));
-        At(left + 270, y);
-        if (Action("shot", "스크린샷", "\ue068", 114, 38, capture.Ready)) Shot();
+        At(left + 282, y);
+        if (Action("shot", L("Screenshot", "스크린샷"), "\ue068", 126, 38, capture.Ready)) Shot();
         Tip(KeyText(s.Keys[2]));
         for (int i = 0; i < 2; i++)
         {
             bool enabled = i == 0 ? s.Desktop : s.Mic;
-            string name = i == 0 ? "데스크톱 오디오" : "마이크";
+            string name = i == 0 ? L("Desktop audio", "데스크톱 오디오") : L("Microphone", "마이크");
             At(left + width - 84 + i * 44, y);
             if (Action("source" + i, "", i == 0 ? (enabled ? "\ue1aa" : "\ue1ab") : (enabled ? "\ue11b" : "\ue11c"), 40, 38, !capture.Running, !enabled))
             {
                 if (i == 0) s.Desktop = !s.Desktop; else s.Mic = !s.Mic;
                 Apply(false);
             }
-            Tip(name + (enabled ? " 끄기" : " 켜기"));
+            Tip(enabled ? L("Disable " + name, name + " 끄기") : L("Enable " + name, name + " 켜기"));
         }
     }
     void Footer(float w, float y)
@@ -271,11 +273,11 @@ sealed partial class Ui
             LineText(V(x + Width(name, 3) / scale + 10, y), D(36), value, TextColor, 3);
         }
         bool ready = capture.Ready && capture.Sampled;
-        Value(139, "캡처", ready ? $"{capture.Fps:F1} FPS" : "— FPS");
-        Value(265, "인코딩", ready && capture.RecordingNow ? $"{capture.Encoding:F1} FPS" : "— FPS");
-        Value(403, "드롭", capture.Ready ? capture.Dropped.ToString() : "—");
-        if (capture.RecordingNow) LineText(V(492, y), D(36), capture.Paused ? "일시 정지" : "녹화 중", capture.Paused ? Warn : Red, 1);
-        At(w - 92, y + 3);
-        if (Action("stats", "통계", "\ue06c", 80, 30, flat: true, face: 3)) openStats = true;
+        Value(139, L("Capture", "캡처"), ready ? $"{capture.Fps:F1} FPS" : "— FPS");
+        Value(285, L("Encoding", "인코딩"), ready && capture.RecordingNow ? $"{capture.Encoding:F1} FPS" : "— FPS");
+        Value(438, L("Dropped", "드롭"), capture.Ready ? capture.Dropped.ToString() : "—");
+        if (capture.RecordingNow && w >= 760) LineText(V(548, y), D(36), capture.Paused ? L("Paused", "일시 정지") : L("Recording", "녹화 중"), capture.Paused ? Warn : Red, 1);
+        At(w - 116, y + 3);
+        if (Action("stats", L("Statistics", "통계"), "\ue06c", 104, 30, flat: true, face: 3)) openStats = true;
     }
 }
