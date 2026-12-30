@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../assets/CaptureIt.ico</ApplicationIcon>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="../assets/*" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="ImGui.NET" Version="1.91.6.1" ExcludeAssets="native" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(ReleaseBundle)' == 'true'">
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.release.lock.json</NuGetLockFilePath>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ReleaseBundle)' == 'true'">
+    <Content Include="../out/release-input/cimgui.dll;../out/release-input/ffmpeg.exe"
+             Link="%(Filename)%(Extension)" CopyToPublishDirectory="Always" />
+    <Content Include="../out/release-input/*-License.txt;../out/release-input/FFmpeg-build.txt;../notices/*.txt;../THIRD-PARTY.md"
+             Link="notices/%(Filename)%(Extension)" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+</Project>
