@@ -7,6 +7,11 @@
   Direct display buffer access through NVAPI · Hardware encoding with NVENC
 </p>
 <p align="center">
+  <strong>Capture it! aims to bypass most forms of screen capture protection.</strong><br>
+  This includes recording ESP overlays and other visuals that game cheats hide from screen recorders.<br>
+  <em>These capabilities have yet to be verified in testing.</em>
+</p>
+<p align="center">
   <strong><a href="https://github.com/Volalume/Capture-it/releases/latest/download/CaptureIt-win-x64.zip">Download for Windows x64 (ZIP)</a></strong>
   &nbsp; · &nbsp; <a href="https://github.com/Volalume/Capture-it/releases/latest">Release notes</a>
   &nbsp; · &nbsp; <a href="BUILDING.md">Build from source</a>
