@@ -7,9 +7,17 @@
   Direct display buffer access through NVAPI · Hardware encoding with NVENC
 </p>
 <p align="center">
-  <strong>Capture it! aims to bypass most forms of screen capture protection.</strong><br>
-  This includes recording ESP overlays and other visuals that game cheats hide from screen recorders.<br>
-  <em>These capabilities have yet to be verified in testing.</em>
+  <strong>Capture it! bypasses most screen capture protections.</strong><br>
+  It can capture OTT videos and online lectures, as well as ESP overlays and menus from cheats with capture protection.
+</p>
+
+<br>
+
+<p align="center" style="color: #6e7681; font-size: 12px; line-height: 1.6;">
+  <sub>
+    <strong>Warning:</strong> This app is simply a screen recording tool, not a hacking tool designed to bypass DRM.<br>
+    Please respect copyright laws and remember that you are solely responsible for how you use this app.
+  </sub>
 </p>
 <p align="center">
   <strong><a href="https://github.com/Volalume/Capture-it/releases/latest/download/CaptureIt-win-x64.zip">Download for Windows x64 (ZIP)</a></strong>
